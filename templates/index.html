@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Social Media Addiction Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f0e8;
+      --surface: #fff;
+      --text: #1a1a2e;
+      --muted: #888;
+      --border: #e0d8cc;
+      --accent: #e63946;
+      --accent2: #2d6a4f;
+      --ink: #1a1a2e;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 50%, rgba(230,57,70,0.04) 0%, transparent 60%),
+        radial-gradient(circle at 80% 20%, rgba(45,106,79,0.05) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .page-wrap {
+      position: relative; z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: slideDown 0.5s ease both;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+    }
+    .eyebrow::before, .eyebrow::after { content:''; width:28px; height:1px; background:var(--accent); }
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.8rem, 8vw, 5rem);
+      letter-spacing: 2px; line-height: 0.95; color: var(--ink); margin-bottom: 12px;
+    }
+    h1 em { font-style: normal; color: var(--accent); }
+    .subtitle { color: var(--muted); font-size: 14px; max-width: 440px; margin: 0 auto; line-height: 1.7; }
+
+    /* ── Backend badge ── */
+    .backend-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; letter-spacing: 1px;
+      background: rgba(45,106,79,0.1); color: var(--accent2);
+      border: 1px solid rgba(45,106,79,0.3);
+      padding: 5px 12px; border-radius: 20px; margin-top: 12px;
+    }
+    .backend-badge::before { content:'●'; font-size: 8px; color: var(--accent2); }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 40px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.07);
+      animation: slideUp 0.5s 0.1s ease both;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-sep {
+      font-size: 10px; font-weight: 700; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--muted);
+      margin: 0 0 18px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-sep::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 580px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-card { padding: 24px 18px; }
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.4px; color: var(--ink);
+    }
+    label .hint { font-weight: 400; color: var(--muted); margin-left: 4px; }
+
+    input[type="number"],
+    select {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+      width: 100%;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(230,57,70,0.1);
+      background: #fff;
+    }
+
+    /* Sliders */
+    .slider-group { display:flex; flex-direction:column; gap:6px; }
+    .slider-row { display:flex; align-items:center; gap:12px; }
+    input[type="range"] {
+      -webkit-appearance: none; flex:1; height:5px;
+      border-radius:5px; background:var(--border); outline:none; cursor:pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width:18px; height:18px; border-radius:50%;
+      background:var(--accent); box-shadow:0 2px 6px rgba(230,57,70,0.4);
+      transition: transform 0.15s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    .slider-val {
+      font-family:'Bebas Neue',sans-serif; font-size:1.4rem;
+      color:var(--accent); min-width:40px; text-align:center;
+    }
+
+    /* Button */
+    .btn-predict {
+      width: 100%;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem; letter-spacing: 3px;
+      color: white; background: var(--accent);
+      border: none; padding: 17px;
+      border-radius: 10px; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(230,57,70,0.35);
+      margin-top: 6px;
+      position: relative; overflow: hidden;
+    }
+    .btn-predict:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(230,57,70,0.45); }
+    .btn-predict:active { transform: translateY(0); }
+    .btn-predict:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Loading spinner */
+    .spinner {
+      display: none; width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Result ── */
+    .result-wrap {
+      margin-top: 26px; display: none;
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .result-wrap.show { display: block; }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.93); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .result-card { border-radius: 14px; overflow: hidden; border: 1.5px solid var(--border); box-shadow: 0 10px 50px rgba(0,0,0,0.1); }
+
+    .result-banner {
+      padding: 28px 32px; display: flex; align-items: center; gap: 18px;
+      position: relative; overflow: hidden;
+    }
+    .result-banner.addicted  { background: linear-gradient(135deg, #e63946 0%, #c1121f 100%); }
+    .result-banner.safe      { background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 100%); }
+    .result-banner::before, .result-banner::after {
+      content:''; position:absolute; border-radius:50%; opacity:0.1; background:white;
+    }
+    .result-banner::before { width:180px; height:180px; right:-30px; top:-50px; }
+    .result-banner::after  { width:100px; height:100px; right:70px;  bottom:-40px; }
+
+    .result-emoji { font-size: 3rem; position:relative; z-index:1; }
+    .result-text  { position:relative; z-index:1; }
+    .result-verdict { font-family:'Bebas Neue',sans-serif; font-size:2.2rem; color:white; letter-spacing:2px; line-height:1; }
+    .result-tagline { color:rgba(255,255,255,0.82); font-size:13px; margin-top:4px; }
+
+    /* Model badge */
+    .model-badge {
+      position: absolute; right: 20px; bottom: 14px; z-index: 2;
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      background: rgba(255,255,255,0.18); color: white;
+      padding: 3px 10px; border-radius: 20px;
+    }
+
+    .result-body { background: var(--surface); padding: 26px 30px; }
+
+    /* Probability bars */
+    .prob-row { margin-bottom: 14px; }
+    .prob-meta { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+    .prob-name { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px; }
+    .prob-pct  { font-family:'Bebas Neue',sans-serif; font-size:1.2rem; }
+    .prob-pct.danger { color: var(--accent); }
+    .prob-pct.safe   { color: var(--accent2); }
+    .prob-track { height:8px; background:var(--bg); border-radius:4px; overflow:hidden; border:1px solid var(--border); }
+    .prob-fill  { height:100%; border-radius:4px; width:0%; transition: width 1.2s cubic-bezier(0.16,1,0.3,1); }
+    .prob-fill.danger { background: linear-gradient(90deg, #e63946, #ff6b7a); }
+    .prob-fill.safe   { background: linear-gradient(90deg, #2d6a4f, #52b788); }
+
+    /* Factors */
+    .factors-title {
+      font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+      color:var(--muted); margin: 20px 0 12px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .factors-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    .factor-item {
+      display:flex; align-items:flex-start; gap:10px;
+      padding:10px 0; border-bottom:1px solid var(--border);
+      animation: factorIn 0.35s ease both;
+    }
+    .factor-item:last-child { border-bottom:none; }
+    @keyframes factorIn {
+      from { opacity:0; transform:translateX(-8px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+    .fpill {
+      font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+      padding:3px 9px; border-radius:20px; white-space:nowrap; flex-shrink:0;
+    }
+    .fpill.high { background:rgba(230,57,70,0.1); color:var(--accent); }
+    .fpill.med  { background:rgba(244,162,97,0.15); color:#c77a25; }
+    .fpill.good { background:rgba(45,106,79,0.1); color:var(--accent2); }
+    .fdesc      { font-size:13px; color:var(--ink); line-height:1.5; }
+    .fdesc span { color:var(--muted); font-size:12px; }
+
+    /* Reset */
+    .reset-btn {
+      width:100%; font-family:'Space Grotesk',sans-serif;
+      font-size:13px; font-weight:600; color:var(--muted);
+      background:transparent; border:1.5px solid var(--border);
+      padding:11px; border-radius:8px; cursor:pointer; margin-top:18px;
+      transition:all 0.2s;
+    }
+    .reset-btn:hover { border-color:var(--ink); color:var(--ink); }
+
+    /* Error */
+    .error-box {
+      display:none; background:#fff5f5; border:1.5px solid #fca5a5;
+      border-radius:10px; padding:16px 20px; margin-top:16px; color:#dc2626;
+      font-size:14px; line-height:1.6;
+    }
+    .error-box.show { display:block; }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="eyebrow">ML Predictor</div>
+    <h1>ARE YOU<br><em>ADDICTED?</em></h1>
+    <p class="subtitle">Enter your details below. Your data is sent to a real Random Forest model running on Flask.</p>
+    <div class="backend-badge">Powered by Random Forest · Flask Backend · 99.29% Accuracy</div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-card">
+
+    <div class="section-sep">Personal Info</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Age <span class="hint">(15–30)</span></label>
+        <input type="number" id="f-age" min="15" max="30" value="20" required/>
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="f-gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Academic Level</label>
+        <select id="f-level">
+          <option value="Undergraduate">Undergraduate</option>
+          <option value="Graduate">Graduate</option>
+          <option value="High School">High School</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Country</label>
+        <select id="f-country">
+          {% for country in countries %}
+          <option value="{{ country }}" {% if country == 'India' %}selected{% endif %}>{{ country }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Relationship Status</label>
+        <select id="f-rel">
+          <option value="Single">Single</option>
+          <option value="In Relationship">In Relationship</option>
+          <option value="Complicated">Complicated</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-sep">Social Media Habits</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Most Used Platform</label>
+        <select id="f-platform">
+          {% for platform in platforms %}
+          <option value="{{ platform }}" {% if platform == 'Instagram' %}selected{% endif %}>{{ platform }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Affects Academic Performance?</label>
+        <select id="f-academic">
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="form-group full slider-group">
+        <label>Avg Daily Usage Hours &nbsp;<span class="hint">— drag to set</span></label>
+        <div class="slider-row">
+          <input type="range" id="f-hours" min="0" max="12" step="0.5" value="5"
+                 oninput="document.getElementById('hours-val').textContent=this.value+'h'"/>
+          <span class="slider-val" id="hours-val">5h</span>
+        </div>
+      </div>
+
+      <div class="form-group full slider-group">
+        <label>Conflicts Over Social Media <span class="hint">(0–10)</span></label>
+        <div class="slider-row">
+          <input type="range" id="f-conflicts" min="0" max="10" step="1" value="2"
+                 oninput="document.getElementById('conflicts-val').textContent=this.value"/>
+          <span class="slider-val" id="conflicts-val">2</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-sep">Wellbeing</div>
+    <div class="form-grid">
+      <div class="form-group slider-group">
+        <label>Sleep Hours Per Night</label>
+        <div class="slider-row">
+          <input type="range" id="f-sleep" min="2" max="12" step="0.5" value="6.5"
+                 oninput="document.getElementById('sleep-val').textContent=this.value+'h'"/>
+          <span class="slider-val" id="sleep-val">6.5h</span>
+        </div>
+      </div>
+      <div class="form-group slider-group">
+        <label>Mental Health Score <span class="hint">(1=poor, 10=great)</span></label>
+        <div class="slider-row">
+          <input type="range" id="f-mh" min="1" max="10" step="1" value="6"
+                 oninput="document.getElementById('mh-val').textContent=this.value"/>
+          <span class="slider-val" id="mh-val">6</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit button -->
+    <button class="btn-predict" id="predict-btn" onclick="runPrediction()">
+      <span id="btn-text">⚡ Predict Addiction Risk</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+
+    <!-- Error box -->
+    <div class="error-box" id="error-box">
+      ⚠ <strong>Could not connect to backend.</strong><br>
+      Make sure <code>app.py</code> is running: <code>python app.py</code>
+    </div>
+
+    <!-- Result panel -->
+    <div class="result-wrap" id="result-wrap">
+      <div class="result-card">
+
+        <div class="result-banner" id="result-banner">
+          <div class="result-emoji" id="result-emoji">🔴</div>
+          <div class="result-text">
+            <div class="result-verdict" id="result-verdict">ADDICTED</div>
+            <div class="result-tagline" id="result-tagline">High risk detected</div>
+          </div>
+          <div class="model-badge">Random Forest · Real Prediction</div>
+        </div>
+
+        <div class="result-body">
+          <div class="prob-row">
+            <div class="prob-meta">
+              <span class="prob-name">Addicted</span>
+              <span class="prob-pct danger" id="add-pct">—</span>
+            </div>
+            <div class="prob-track"><div class="prob-fill danger" id="add-bar"></div></div>
+          </div>
+          <div class="prob-row">
+            <div class="prob-meta">
+              <span class="prob-name">Not Addicted</span>
+              <span class="prob-pct safe" id="noadd-pct">—</span>
+            </div>
+            <div class="prob-track"><div class="prob-fill safe" id="noadd-bar"></div></div>
+          </div>
+
+          <div class="factors-title">Key Factors Analyzed</div>
+          <div id="factor-list"></div>
+
+          <button class="reset-btn" onclick="resetForm()">↩ Reset &amp; Predict Again</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /form-card -->
+</div>
+
+<script>
+  // ── Call real Flask backend ──────────────────────────────────
+  async function runPrediction() {
+    const btn     = document.getElementById('predict-btn');
+    const btnText = document.getElementById('btn-text');
+    const spinner = document.getElementById('spinner');
+    const errBox  = document.getElementById('error-box');
+
+    // Hide previous results and errors
+    document.getElementById('result-wrap').classList.remove('show');
+    errBox.classList.remove('show');
+
+    // Show loading state
+    btn.disabled   = true;
+    btnText.style.display  = 'none';
+    spinner.style.display  = 'block';
+
+    // Collect form values
+    const payload = {
+      age:                           document.getElementById('f-age').value,
+      gender:                        document.getElementById('f-gender').value,
+      academic_level:                document.getElementById('f-level').value,
+      country:                       document.getElementById('f-country').value,
+      avg_daily_usage_hours:         document.getElementById('f-hours').value,
+      most_used_platform:            document.getElementById('f-platform').value,
+      affects_academic_performance:  document.getElementById('f-academic').value,
+      sleep_hours_per_night:         document.getElementById('f-sleep').value,
+      mental_health_score:           document.getElementById('f-mh').value,
+      relationship_status:           document.getElementById('f-rel').value,
+      conflicts_over_social_media:   document.getElementById('f-conflicts').value,
+    };
+
+    try {
+      // POST to Flask /predict endpoint
+      const response = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) throw new Error(`Server error: ${response.status}`);
+
+      const data = await response.json();
+
+      if (!data.success) throw new Error(data.error || 'Unknown error');
+
+      showResult(data);
+
+    } catch (err) {
+      console.error('Prediction error:', err);
+      errBox.classList.add('show');
+    } finally {
+      btn.disabled          = false;
+      btnText.style.display = 'inline';
+      spinner.style.display = 'none';
+    }
+  }
+
+  // ── Render the result from Flask response ────────────────────
+  function showResult(data) {
+    const addicted = data.prediction === 1;
+
+    // Banner
+    const banner = document.getElementById('result-banner');
+    banner.className = 'result-banner ' + (addicted ? 'addicted' : 'safe');
+    document.getElementById('result-emoji').textContent   = addicted ? '🚨' : '✅';
+    document.getElementById('result-verdict').textContent = data.label;
+    document.getElementById('result-tagline').textContent =
+      `Risk Score: ${data.prob_addicted}% — ${addicted ? 'High risk of social media addiction' : 'Healthy usage pattern detected'}`;
+
+    // Probability bars
+    document.getElementById('add-pct').textContent    = data.prob_addicted + '%';
+    document.getElementById('noadd-pct').textContent  = data.prob_not_addicted + '%';
+    setTimeout(() => {
+      document.getElementById('add-bar').style.width   = data.prob_addicted + '%';
+      document.getElementById('noadd-bar').style.width = data.prob_not_addicted + '%';
+    }, 60);
+
+    // Factor explanation cards
+    const s = data.input_summary;
+    const factors = [];
+
+    const usage = parseFloat(s.usage_hours);
+    if (usage >= 6)       factors.push({ level:'high', text:`Daily usage: ${usage}h/day`, note:'Well above recommended limit' });
+    else if (usage >= 3.5) factors.push({ level:'med',  text:`Daily usage: ${usage}h/day`, note:'Moderate — borderline range' });
+    else                   factors.push({ level:'good', text:`Daily usage: ${usage}h/day`, note:'Healthy usage level' });
+
+    const sleep = parseFloat(s.sleep_hours);
+    if (sleep <= 5)       factors.push({ level:'high', text:`Sleep: ${sleep}h/night`, note:'Severe sleep deprivation' });
+    else if (sleep <= 6.5) factors.push({ level:'med',  text:`Sleep: ${sleep}h/night`, note:'Below recommended 7–8 hours' });
+    else                   factors.push({ level:'good', text:`Sleep: ${sleep}h/night`, note:'Adequate rest' });
+
+    const mh = parseInt(s.mental_health);
+    if (mh <= 4)       factors.push({ level:'high', text:`Mental health: ${mh}/10`, note:'Low score — strong addiction correlation' });
+    else if (mh <= 6)  factors.push({ level:'med',  text:`Mental health: ${mh}/10`, note:'Average mental health score' });
+    else               factors.push({ level:'good', text:`Mental health: ${mh}/10`, note:'Good mental health' });
+
+    const conf = parseInt(s.conflicts);
+    if (conf >= 4)      factors.push({ level:'high', text:`Conflicts: ${conf}`, note:'High conflict count due to social media' });
+    else if (conf >= 2) factors.push({ level:'med',  text:`Conflicts: ${conf}`, note:'Some conflicts noted' });
+    else                factors.push({ level:'good', text:`No conflicts (${conf})`, note:'No relationship conflicts' });
+
+    if (s.academic_impact === 'Yes')
+      factors.push({ level:'high', text:'Academic impact: Yes', note:'Self-reports social media hurts studies' });
+    else
+      factors.push({ level:'good', text:'Academic impact: No', note:'No academic disruption reported' });
+
+    document.getElementById('factor-list').innerHTML = factors.map((f, i) => `
+      <div class="factor-item" style="animation-delay:${i*0.07}s">
+        <span class="fpill ${f.level}">${f.level==='good' ? '✓ Good' : f.level==='med' ? '⚠ Moderate' : '✗ High Risk'}</span>
+        <div class="fdesc">${f.text}<br><span>${f.note}</span></div>
+      </div>
+    `).join('');
+
+    // Show result
+    const wrap = document.getElementById('result-wrap');
+    wrap.classList.add('show');
+    setTimeout(() => wrap.scrollIntoView({ behavior:'smooth', block:'nearest' }), 80);
+  }
+
+  function resetForm() {
+    document.getElementById('result-wrap').classList.remove('show');
+    document.getElementById('error-box').classList.remove('show');
+    document.getElementById('add-bar').style.width   = '0%';
+    document.getElementById('noadd-bar').style.width = '0%';
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+</script>
+
+</body>
+</html>
